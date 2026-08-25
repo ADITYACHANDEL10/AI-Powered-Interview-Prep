@@ -1,0 +1,32 @@
+{
+  "name": "loopback",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Loopback — multimodal AI interview preparation engine. Client-side speech, audio signal analysis and architecture topology grading; minimal MERN backend.",
+  "scripts": {
+    "setup": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n server,client -c cyan,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "start": "npm --prefix server start",
+    "build": "npm --prefix client run build",
+    "seed": "npm --prefix server run seed",
+    "verify": "node scripts/verify.mjs",
+    "verify:syntax": "node scripts/check-syntax.mjs",
+    "verify:jsx": "node scripts/check-jsx.mjs client/src",
+    "verify:imports": "node scripts/check-imports.mjs",
+    "verify:unused": "node scripts/check-unused.mjs",
+    "test": "node scripts/verify.mjs",
+    "test:scrub": "node scripts/test-scrub.mjs",
+    "test:scoring": "node scripts/test-scoring.mjs",
+    "test:delivery": "node scripts/test-delivery.mjs",
+    "test:topology": "node scripts/test-topology.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=18.17"
+  }
+}

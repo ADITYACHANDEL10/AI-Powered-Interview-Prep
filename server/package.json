@@ -1,0 +1,26 @@
+{
+  "name": "loopback-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
+  "description": "Lightweight Express + Socket.io + Mongoose backend for Loopback.",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "seed": "node seed/seed.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.9.5",
+    "multer": "^2.0.0",
+    "pdf-parse": "^1.1.1",
+    "socket.io": "^4.8.1"
+  },
+  "optionalDependencies": {
+    "@google/genai": ">=0.14.0",
+    "openai": ">=4.60.0"
+  }
+}
