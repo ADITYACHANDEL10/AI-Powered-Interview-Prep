@@ -1,4 +1,3 @@
-import { Gauge, Waves, MessageSquareDashed } from 'lucide-react';
 import {
   PACE_BAND,
   PITCH_BAND,
@@ -122,28 +121,4 @@ export function DeliveryMeters({
  * StatStrip — the three headline numbers, for the interview room header where
  * there isn't room for full meters.
  */
-export function StatStrip({ wpm = 0, fillerCount = 0, pitchVariance = null, wordCount = 0 }) {
-  const items = [
-    { icon: Gauge, label: 'wpm', value: wordCount > 0 ? Math.round(wpm) : '—' },
-    { icon: MessageSquareDashed, label: 'fillers', value: wordCount > 0 ? fillerCount : '—' },
-    {
-      icon: Waves,
-      label: 'pitch',
-      value: pitchVariance == null ? '—' : `${pitchVariance.toFixed(1)}`,
-    },
-  ];
-
-  return (
-    <div className="flex items-center gap-4">
-      {items.map(({ icon: Icon, label, value }) => (
-        <div key={label} className="flex items-center gap-1.5">
-          <Icon size={13} className="text-chalk-faint" aria-hidden="true" />
-          <span className="font-mono text-sm text-chalk">{value}</span>
-          <span className="font-display text-eyebrow uppercase text-chalk-faint">{label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export default DeliveryMeters;

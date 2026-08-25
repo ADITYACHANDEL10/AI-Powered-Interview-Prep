@@ -326,10 +326,8 @@ function summariseSession({ roleTitle, transcript, metrics, topologyReview }) {
   else if (pace > 0) improvements.push(`Your pace averaged ${Math.round(pace)} wpm (${paceLabel(pace).toLowerCase()}). Aim for 130-160 by pausing at clause boundaries instead of speeding up.`);
 
   const fr = fillerRate(metrics?.fillerWordCount || 0, metrics?.wordCount || 0);
-  // The tally arrives as a ranked list, but read it through the shared helper
-  // rather than indexing it: this line used to call .split(',') on what the
-  // client actually sent, which threw on every session with a filler rate above
-  // three and turned "End & get report" into a 500.
+  // Client sends topFillers as an array of "word (count)" strings. Use the
+  // shared helper which tolerates every shape this field has ever had.
   const worstFiller = topFillerWord(metrics?.topFillers ?? metrics?.fillerWordsMap);
   if (fr <= 2 && (metrics?.wordCount || 0) > 30) strengths.push('You kept filler words rare, which reads as composure.');
   else if (fr > 3) improvements.push(`Filler words ran at ${fr.toFixed(1)} per 100 words (${fillerLabel(fr).toLowerCase()})${worstFiller ? `, mostly "${worstFiller}"` : ''}. A one-second silent pause beats an "um".`);

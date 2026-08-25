@@ -32,8 +32,4 @@ export function connectSocket() {
   return s;
 }
 
-export function disconnectSocket() {
-  if (socket?.connected) socket.disconnect();
-}
-
 export default getSocket;

@@ -56,4 +56,4 @@ export const config = {
   },
 };
 
-export const isMockFeedback = () => config.llm.provider === 'mock';
+

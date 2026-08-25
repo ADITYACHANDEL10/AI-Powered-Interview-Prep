@@ -49,9 +49,16 @@ export function InterviewRoom() {
   const [typedMode, setTypedMode] = useState(false);
   const [jobDescription, setJobDescription] = useState(null);
 
+  /* Auto-enable typed mode when speech recognition is unsupported. */
+  useEffect(() => {
+    if (!speech.isSupported) setTypedMode(true);
+  }, [speech.isSupported]);
+
   const transcriptRef = useRef(null);
   /** Accumulates delivery across the whole session, not just the last answer. */
-  const totalsRef = useRef({ words: 0, fillers: 0, fillerMap: {}, wpmSum: 0, answers: 0 });
+  const totalsRef = useRef({ words: 0, fillers: 0, fillerMap: {}, wpmSum: 0, answers: 0, speakingMs: 0 });
+  /** Track speaking intervals for the current answer. */
+  const speakingTimerRef = useRef({ start: null, accumulated: 0 });
 
   const jobDescriptionId =
     location.state?.jobDescriptionId || jobDescription?._id || jobDescription?.id || null;
@@ -183,6 +190,18 @@ export function InterviewRoom() {
     });
   }, [turns, thinking]);
 
+  /* Track speaking time for the current answer using audio.isSpeaking. */
+  useEffect(() => {
+    if (!audio.isActive) return;
+    const timer = speakingTimerRef.current;
+    if (audio.isSpeaking) {
+      if (!timer.start) timer.start = Date.now();
+    } else if (timer.start) {
+      timer.accumulated += Date.now() - timer.start;
+      timer.start = null;
+    }
+  }, [audio.isSpeaking, audio.isActive]);
+
   /* -------------------------------- actions ----------------------------- */
 
   const startAnswering = async () => {
@@ -227,12 +246,21 @@ export function InterviewRoom() {
       totals.fillerMap[word] = (totals.fillerMap[word] || 0) + count;
     }
 
+    const timer = speakingTimerRef.current;
+    if (timer.start) {
+      timer.accumulated += Date.now() - timer.start;
+      timer.start = null;
+    }
+    const answerSpeakingMs = timer.accumulated;
+    totals.speakingMs += answerSpeakingMs;
+    timer.accumulated = 0;
+
     const metrics = {
       wpm: snapshot.wpm,
       fillerCount: snapshot.fillerCount,
       pitchVariance: audioSnapshot.pitchVariance,
       pitchLabel: audioSnapshot.pitchLabel,
-      durationMs: undefined,
+      durationMs: answerSpeakingMs,
     };
 
     setTurns((current) => [
@@ -276,6 +304,7 @@ export function InterviewRoom() {
             .sort((a, b) => b[1] - a[1])
             .slice(0, 3)
             .map(([word, count]) => `${word} (${count})`),
+          speakingSeconds: Math.round(totals.speakingMs / 1000),
         },
         expectedSignals: allExpectedSignals(jobDescription),
         benchmarks: jobDescription?.benchmarks || null,
