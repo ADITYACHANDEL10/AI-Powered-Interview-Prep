@@ -35,7 +35,11 @@ async function bootstrap() {
   const server = http.createServer(app);
 
   const io = new SocketServer(server, {
-    cors: { origin: config.clientOrigin, methods: ['GET', 'POST'], credentials: true },
+    cors: { 
+      origin: [config.clientOrigin, 'https://ai-powered-interview-prep-seven.vercel.app'], 
+      methods: ['GET', 'POST'], 
+      credentials: true 
+    },
     // Interim speech results arrive frequently; a slightly longer ping timeout
     // avoids dropping a connection while the tab is briefly busy processing audio.
     pingTimeout: 25000,
